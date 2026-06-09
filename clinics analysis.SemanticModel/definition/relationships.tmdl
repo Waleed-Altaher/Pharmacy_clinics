@@ -1,0 +1,5 @@
+relationship 0544be8e-618f-4dc9-85d8-0a2b156a097d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'total sales ma7ta xlsx'.date
+	toColumn: LocalDateTable_f32ee164-3381-4f98-b4c1-c21001a3aab3.Date
+

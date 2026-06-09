@@ -14,6 +14,8 @@ annotation PBI_ProTooling = ["DevMode"]
 
 ref table 'total sales ma7ta xlsx'
 ref table 'Measures of Intro'
+ref table DateTableTemplate_ce6b2d9e-7c81-41b6-baff-b01298493a17
+ref table LocalDateTable_f32ee164-3381-4f98-b4c1-c21001a3aab3
 
 ref cultureInfo en-US
 

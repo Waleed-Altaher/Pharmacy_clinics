@@ -2,15 +2,97 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "f35d61c10635d23b3567",
   "position": {
-    "x": 121.42857142857143,
-    "y": 125.71428571428572,
+    "x": 253.35253305406465,
+    "y": 118.23118209189684,
     "z": 0,
-    "height": 144.28571428571431,
-    "width": 1115.7142857142858,
+    "height": 124.26338525985076,
+    "width": 1012.2036915826678,
     "tabOrder": 0
   },
   "visual": {
     "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures of Intro"
+                    }
+                  },
+                  "Property": "Avg Rx Value"
+                }
+              },
+              "queryRef": "Measures of Intro.Avg Rx Value",
+              "nativeQueryRef": "Avg Rx Value"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures of Intro"
+                    }
+                  },
+                  "Property": "Top 5 Clinic Share"
+                }
+              },
+              "queryRef": "Measures of Intro.Top 5 Clinic Share",
+              "nativeQueryRef": "Top 5 Clinic Share"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures of Intro"
+                    }
+                  },
+                  "Property": "Total Rx Count"
+                }
+              },
+              "queryRef": "Measures of Intro.Total Rx Count",
+              "nativeQueryRef": "Total Rx Count"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures of Intro"
+                    }
+                  },
+                  "Property": "Total Sales"
+                }
+              },
+              "queryRef": "Measures of Intro.Total Sales",
+              "nativeQueryRef": "Total Sales"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Measures of Intro"
+                  }
+                },
+                "Property": "Avg Rx Value"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
     "drillFilterOtherVisuals": true
   }
 }

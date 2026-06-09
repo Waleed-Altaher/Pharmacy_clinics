@@ -36,21 +36,23 @@ table 'total sales ma7ta xlsx'
 
 	column 'بعد الخصم'
 		dataType: double
-		formatString: #,##0.00
 		lineageTag: 17da4b56-93db-4308-9f73-d0f6f4096d57
 		summarizeBy: sum
 		sourceColumn: بعد الخصم
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	column العدد
-		dataType: int64
-		formatString: #,##0
+		dataType: double
 		lineageTag: 48105bda-062a-4788-ba9a-cbc46540d241
 		summarizeBy: sum
 		sourceColumn: العدد
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column العميل
 		dataType: string
@@ -69,12 +71,15 @@ table 'total sales ma7ta xlsx'
 		annotation SummarizationSetBy = Automatic
 
 	column م
-		dataType: string
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 12132b1e-26d1-42b3-82ea-4b3529f87165
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: م
 
 		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
 	column SheetName
 		dataType: string
@@ -85,12 +90,20 @@ table 'total sales ma7ta xlsx'
 		annotation SummarizationSetBy = Automatic
 
 	column date
-		dataType: string
+		dataType: dateTime
+		formatString: Long Date
 		lineageTag: c49ee17e-d863-4b02-a995-d732f348ee7d
 		summarizeBy: none
 		sourceColumn: date
 
+		variation Variation
+			isDefault
+			relationship: 0544be8e-618f-4dc9-85d8-0a2b156a097d
+			defaultHierarchy: LocalDateTable_f32ee164-3381-4f98-b4c1-c21001a3aab3.'Date Hierarchy'
+
 		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition 'total sales ma7ta xlsx' = m
 		mode: import
@@ -117,9 +130,10 @@ table 'total sales ma7ta xlsx'
 				else if [SheetName] = "Oct" then #date(2026,10,30)
 				else if [SheetName] = "Nov" then #date(2026,11,30)
 				else if [SheetName] = "Dec" then #date(2026,12,30)
-				else null)
+				else null),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"بعد الخصم", type number}, {"العدد", type number}, {"م", Currency.Type}, {"date", type date}})
 				in
-				    #"Added Custom"
+				    #"Changed Type"
 				```
 
 	annotation PBI_NavigationStepName = Navigation
