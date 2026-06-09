@@ -1,22 +1,41 @@
 table 'Measures of Intro'
 	lineageTag: 795dacff-eb5e-4143-af59-bc859532ad18
 
+	measure 'Total Sales' = 
+			CALCULATE(
+			    SUM('total sales ma7ta xlsx'[بعد الخصم]),
+			    NOT(TRIM('total sales ma7ta xlsx'[ك.عميل]) IN {"APPORD", "appoffer", "offer"})
+			)
+		formatString: #,##0.00
+		lineageTag: e574e776-d0f9-4f01-aef4-fb98c5fd3a79
+
+	measure 'Total Rx Count' = 
+			CALCULATE(
+			    SUM('total sales ma7ta xlsx'[العدد]),
+			    NOT(TRIM('total sales ma7ta xlsx'[ك.عميل]) IN {"APPORD", "appoffer", "offer"})
+			)
+		formatString: #,##0
+		lineageTag: ac60be39-7061-4442-ada4-ee6148c246f4
+
 	measure 'Avg Rx Value' = DIVIDE([Total Sales], [Total Rx Count])
 		formatString: #,##0.00
 		lineageTag: 08131a70-6bf5-432b-9493-64c9564aad24
 
-	measure 'Top 5 Clinic Share' =
-			VAR Top5Sales =
-			    CALCULATE(
+	measure 'Top 5 Clinic Sales' = 
+			CALCULATE(
+			    [Total Sales],
+			    TOPN(
+			        5,
+			        ALLSELECTED('total sales ma7ta xlsx'[العميل]),
 			        [Total Sales],
-			        TOPN(
-			            5,
-			            ALLSELECTED('total sales ma7ta xlsx'[العميل]),
-			            [Total Sales],
-			            DESC
-			        )
+			        DESC
 			    )
-			VAR OverallSales =
+			)
+		formatString: #,##0.00
+
+	measure 'Top 5 Clinic Share' = 
+			VAR Top5Sales = [Top 5 Clinic Sales]
+			VAR OverallSales = 
 			    CALCULATE(
 			        [Total Sales],
 			        ALLSELECTED('total sales ma7ta xlsx'[العميل])
@@ -25,14 +44,6 @@ table 'Measures of Intro'
 			    DIVIDE(Top5Sales, OverallSales)
 		formatString: 0.00%
 		lineageTag: f4c23a61-1a43-4241-beb2-cd295383d89e
-
-	measure 'Total Sales' = SUM('total sales ma7ta xlsx'[بعد الخصم])
-		formatString: #,##0.00
-		lineageTag: e574e776-d0f9-4f01-aef4-fb98c5fd3a79
-
-	measure 'Total Rx Count' = SUM('total sales ma7ta xlsx'[العدد])
-		formatString: #,##0
-		lineageTag: ac60be39-7061-4442-ada4-ee6148c246f4
 
 	partition 'Measures of Intro' = m
 		mode: import
@@ -44,7 +55,7 @@ table 'Measures of Intro'
 				in
 				    #"Removed Columns"
 
-	changedProperty = Name
-
 	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
 

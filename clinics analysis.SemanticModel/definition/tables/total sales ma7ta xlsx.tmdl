@@ -92,46 +92,6 @@ table 'total sales ma7ta xlsx'
 
 		annotation SummarizationSetBy = Automatic
 
-	measure 'Total Sales' = 
-			CALCULATE(
-			    SUM('total sales ma7ta xlsx'[بعد الخصم]),
-			    NOT('total sales ma7ta xlsx'[ك.عميل] IN {"APPORD", "appoffer", "offer"})
-			)
-		formatString: #,##0.00
-
-	measure 'Total Rx Count' = 
-			CALCULATE(
-			    SUM('total sales ma7ta xlsx'[العدد]),
-			    NOT('total sales ma7ta xlsx'[ك.عميل] IN {"APPORD", "appoffer", "offer"})
-			)
-		formatString: #,##0
-
-	measure 'Avg Rx Value' = DIVIDE([Total Sales], [Total Rx Count])
-		formatString: #,##0.00
-
-	measure 'Top 5 Clinic Sales' = 
-			CALCULATE(
-			    [Total Sales],
-			    TOPN(
-			        5,
-			        ALLSELECTED('total sales ma7ta xlsx'[العميل]),
-			        [Total Sales],
-			        DESC
-			    )
-			)
-		formatString: #,##0.00
-
-	measure 'Top 5 Clinic Share' = 
-			VAR Top5Sales = [Top 5 Clinic Sales]
-			VAR OverallSales = 
-			    CALCULATE(
-			        [Total Sales],
-			        ALLSELECTED('total sales ma7ta xlsx'[العميل])
-			    )
-			RETURN
-			    DIVIDE(Top5Sales, OverallSales)
-		formatString: 0.00%
-
 	partition 'total sales ma7ta xlsx' = m
 		mode: import
 		source = ```
