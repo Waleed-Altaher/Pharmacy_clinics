@@ -1,0 +1,181 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 1.5rem; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-bottom: 1.5rem; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; }
+.metric .label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.metric .value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.metric .sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.card h3 { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 1rem; }
+.chart-wrap { position: relative; width: 100%; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+.badge-up { background: #EAF3DE; color: #3B6D11; }
+.badge-dn { background: #FCEBEB; color: #A32D2D; }
+.badge-flat { background: #F1EFE8; color: #5F5E5A; }
+.row-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+.row-item:last-child { border-bottom: none; }
+.row-name { flex: 1; color: var(--color-text-primary); }
+.row-val { font-weight: 500; color: var(--color-text-primary); min-width: 80px; text-align: right; }
+.row-bar { width: 80px; height: 6px; background: var(--color-border-tertiary); border-radius: 3px; overflow: hidden; }
+.row-bar-fill { height: 100%; border-radius: 3px; }
+.tab-bar { display: flex; gap: 4px; margin-bottom: 1rem; }
+.tab { font-size: 12px; padding: 4px 10px; border-radius: 4px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); }
+.tab.active { background: var(--color-background-info, #E6F1FB); color: #185FA5; border-color: #85B7EB; }
+.insight-box { background: var(--color-background-secondary); border-left: 3px solid #378ADD; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: .75rem 1rem; margin-bottom: 8px; font-size: 13px; color: var(--color-text-primary); line-height: 1.5; }
+.section-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1rem; }
+</style>
+
+<h2 class="sr-only">Pharmacy clinic sales dashboard — 5-month analysis of 35 clinics with revenue trends, Rx patterns, and clinic rankings</h2>
+
+<div style="padding: 1rem 0 0;">
+
+<div class="grid4">
+  <div class="metric"><div class="label">Total revenue (5M)</div><div class="value">2.34M</div><div class="sub">EGP across 35 clinics</div></div>
+  <div class="metric"><div class="label">Total Rx count</div><div class="value">4,537</div><div class="sub">clinic-sourced only</div></div>
+  <div class="metric"><div class="label">Avg Rx value</div><div class="value">427 EGP</div><div class="sub">ranging 124 – 542</div></div>
+  <div class="metric"><div class="label">Top 5 clinic share</div><div class="value">50.4%</div><div class="sub">high concentration risk</div></div>
+</div>
+
+<div class="card">
+  <h3>Monthly revenue trend</h3>
+  <div class="chart-wrap" style="height: 200px;"><canvas id="c1" role="img" aria-label="Monthly revenue bar chart showing rise from 400k in Jan to 582k in April then slight dip to 561k in May. March shows a dip to 362k.">January 400k, February 440k, March 362k, April 582k, May 561k.</canvas></div>
+  <div style="display:flex; gap:20px; margin-top:12px; font-size:12px; color: var(--color-text-secondary);">
+    <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#378ADD;display:inline-block;"></span>Revenue (EGP)</span>
+    <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#1D9E75;display:inline-block;"></span>Avg Rx value</span>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Top clinics — total revenue</h3>
+    <div id="topList"></div>
+  </div>
+  <div class="card">
+    <h3>Rx value spectrum</h3>
+    <p style="font-size:12px; color:var(--color-text-secondary); margin-bottom:12px;">Avg revenue per Rx (min 30 Rxs)</p>
+    <div class="chart-wrap" style="height: 220px;"><canvas id="c2" role="img" aria-label="Horizontal bar chart of average Rx value per clinic. د حازم الحويج and د صفية عثمان have highest values above 527 EGP. د على ابو المجد has lowest at 181 EGP.">High: حازم 539, صفية 527, اسامه النحاس 519. Low: على ابو المجد 181, محمود راغب 124.</canvas></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Clinic momentum — Jan/Feb avg vs Apr/May avg</h3>
+  <div class="chart-wrap" style="height: 240px;"><canvas id="c3" role="img" aria-label="Horizontal bar chart showing momentum growth or decline. علاء صدقى grew 473%, عبد الرحمن grew 225%. Declining: حجاج عبد العظيم -83%, عيادات الأسرة -42%.">Top growers: علاء صدقى +473%, عبد الرحمن +225%. Decliners: حجاج -83%, عيادات الأسرة -42%.</canvas></div>
+</div>
+
+<div class="card">
+  <h3>Key hidden patterns & strategic signals</h3>
+  <div class="insight-box"><strong>⚠ March anomaly — structural dip.</strong> Revenue fell ~18% from February to March across almost all clinics simultaneously. د سها عبد العاطى dropped 81%, د اسامه النحاس 61%, د صفية عثمان 51%. This is unlikely random — points to a supply issue, Ramadan scheduling shift, or a month-end billing gap. Worth investigating as a recurring cycle.</div>
+  <div class="insight-box"><strong>📈 April surge was real, not bounce.</strong> April hit 582k — the highest month — well above the Jan-Feb average. This wasn't just March recovery; five clinics sent more Rxs in April than ever. د اسامه النحاس tripled from March. Likely a new referral pipeline or product launch.</div>
+  <div class="insight-box"><strong>🎯 Concentration risk: 50% from 5 clinics.</strong> د محمد احمد عبد العال alone = 13.3% of all revenue. If any top-3 clinic shifts to a competitor pharmacy, revenue drops 5-9% overnight. The pharmacy has no buffer in the bottom half of accounts.</div>
+  <div class="insight-box"><strong>💊 Two clinic tiers by Rx economics.</strong> High-value Rxs (500+ EGP avg): د حازم الحويج, د صفية عثمان, د اسامه النحاس — likely specialists prescribing branded/chronic meds. Low-value Rxs (under 200 EGP): د على ابو المجد (181 EGP) with 439 Rxs — high volume, low margin, likely GP generics. Strategy should differ per tier.</div>
+  <div class="insight-box"><strong>🚨 Two clinics went silent.</strong> د سها عبد العاطى (do219) and د احلام العدوى (do202) both appeared in Jan/Feb and vanished entirely by April-May. Neither is a minor account — سها sent 17 Rxs in Feb worth 11k EGP. This is churn, not seasonality.</div>
+  <div class="insight-box"><strong>📊 Network is diversifying.</strong> January had 19 active clinics; by March it had grown to 34 and stabilized at 32. Concentration of top-3 clinics dropped from 42% in Jan to 34% by April. The base is widening — a healthy sign for long-term resilience.</div>
+  <div class="insight-box"><strong>🌟 Hidden star: د اسامه احمد عرفة (do228).</strong> Absent from January, appeared in March with 2.5k, then jumped to 11.9k in May. Growing quietly and consistently. High Rx value (383 EGP avg). Watch closely — strong growth trajectory.</div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const months = ['Jan','Feb','Mar','Apr','May'];
+const rev = [399909, 440396, 361891, 581584, 561196];
+const avgRx = [426, 431, 413, 411, 437];
+
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+const tickColor = isDark ? '#999' : '#666';
+const baseOpts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tickColor, font: { size: 12 } }, grid: { color: gridColor } }, y: { ticks: { color: tickColor, font: { size: 11 } }, grid: { color: gridColor } } } };
+
+new Chart(document.getElementById('c1'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      { label: 'Revenue', data: rev, backgroundColor: months.map((_,i) => i === 2 ? '#F0997B' : '#378ADD'), borderRadius: 4, yAxisID: 'y' },
+      { label: 'Avg Rx', data: avgRx, type: 'line', borderColor: '#1D9E75', backgroundColor: 'transparent', borderWidth: 2, pointBackgroundColor: '#1D9E75', pointRadius: 4, yAxisID: 'y2', borderDash: [4,3] }
+    ]
+  },
+  options: { ...baseOpts, scales: {
+    x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+    y: { ticks: { color: tickColor, font:{size:11}, callback: v => (v/1000).toFixed(0)+'k' }, grid: { color: gridColor }, position:'left' },
+    y2: { ticks: { color: tickColor, font:{size:11} }, grid: { display: false }, position:'right' }
+  }}
+});
+
+const topClinics = [
+  { name: 'د محمد احمد عبد العال', val: 311990, rx: 661 },
+  { name: 'د احمد محمود رياض', val: 268619, rx: 604 },
+  { name: 'د  حازم الحويج', val: 261453, rx: 485 },
+  { name: 'د حسن احمد شحاته', val: 181946, rx: 447 },
+  { name: 'د اسامه النحاس', val: 157274, rx: 303 },
+  { name: 'د محمد مصطفى ملك', val: 144714, rx: 399 },
+  { name: 'عيادة د على طه القرياتى', val: 132872, rx: 270 },
+  { name: 'د خيرى همام', val: 117671, rx: 263 },
+];
+const maxVal = topClinics[0].val;
+const topListEl = document.getElementById('topList');
+topClinics.forEach((c, i) => {
+  const pct = Math.round(c.val / maxVal * 100);
+  topListEl.innerHTML += `<div class="row-item">
+    <span style="font-size:11px;color:var(--color-text-secondary);min-width:16px;">${i+1}</span>
+    <span class="row-name">${c.name}</span>
+    <div class="row-bar"><div class="row-bar-fill" style="width:${pct}%;background:#378ADD;"></div></div>
+    <span class="row-val">${(c.val/1000).toFixed(0)}k</span>
+  </div>`;
+});
+
+const rxClinics = [
+  { name: 'د عبد الرحمن عبده', val: 542 },
+  { name: 'د  حازم الحويج', val: 539 },
+  { name: 'د صفية عثمان', val: 528 },
+  { name: 'د اسامه النحاس', val: 519 },
+  { name: 'عيادة د على طه', val: 492 },
+  { name: 'د محمد احمد عبد العال', val: 472 },
+  { name: 'د رمضان صالح', val: 349 },
+  { name: 'د حاتم جمال عمار', val: 321 },
+  { name: 'د على ابو المجد', val: 181 },
+  { name: 'د محمود راغب', val: 125 },
+].reverse();
+
+new Chart(document.getElementById('c2'), {
+  type: 'bar',
+  data: {
+    labels: rxClinics.map(c => c.name),
+    datasets: [{ data: rxClinics.map(c => c.val), backgroundColor: rxClinics.map(c => c.val > 450 ? '#1D9E75' : c.val < 200 ? '#D85A30' : '#378ADD'), borderRadius: 3 }]
+  },
+  options: { ...baseOpts, indexAxis: 'y', scales: {
+    x: { ticks: { color: tickColor, font:{size:10}, callback: v => v + ' EGP' }, grid: { color: gridColor } },
+    y: { ticks: { color: tickColor, font:{size:10} }, grid: { display: false } }
+  }}
+});
+
+const momentum = [
+  { name: 'علاء صدقى الايبارى', val: 473 },
+  { name: 'عبد الرحمن عبده', val: 225 },
+  { name: 'محسن صابر عمران', val: 220 },
+  { name: 'د محمود راغب', val: 203 },
+  { name: 'الطارق', val: 116 },
+  { name: 'د مصطفى احمد على', val: 114 },
+  { name: 'د محمد الرشيدى', val: 100 },
+  { name: 'د اسامه النحاس', val: 75 },
+  { name: 'د خيرى همام', val: 11 },
+  { name: 'عيادة د على طه', val: -6 },
+  { name: 'عيادات الأسرة', val: -42 },
+  { name: 'حجاج عبد العظيم', val: -83 },
+].reverse();
+
+new Chart(document.getElementById('c3'), {
+  type: 'bar',
+  data: {
+    labels: momentum.map(c => c.name),
+    datasets: [{ data: momentum.map(c => c.val), backgroundColor: momentum.map(c => c.val >= 0 ? '#1D9E75' : '#D85A30'), borderRadius: 3 }]
+  },
+  options: { ...baseOpts, indexAxis: 'y', scales: {
+    x: { ticks: { color: tickColor, font:{size:10}, callback: v => v + '%' }, grid: { color: gridColor } },
+    y: { ticks: { color: tickColor, font:{size:10} }, grid: { display: false } }
+  }}
+});
+</script>

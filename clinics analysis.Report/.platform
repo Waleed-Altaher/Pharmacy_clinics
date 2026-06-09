@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "clinics analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "304f58c3-f2f2-4ffe-b87d-56041c435cb3"
+  }
+}

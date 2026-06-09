@@ -1,0 +1,168 @@
+table 'total sales ma7ta xlsx'
+	lineageTag: 17a42618-9027-4dfe-8a6a-810f23308639
+
+	column Name
+		dataType: string
+		lineageTag: 9f30421f-4cf7-4f3d-bbe0-960fa2a32bb3
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item
+		dataType: string
+		lineageTag: ad3d8d28-6526-4456-adbb-c7d690af75e9
+		summarizeBy: none
+		sourceColumn: Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column Kind
+		dataType: string
+		lineageTag: 663c73bb-4a29-409e-8030-ec4c69b216a6
+		summarizeBy: none
+		sourceColumn: Kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hidden
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 87a93af6-8f8a-48d6-9d02-4d5fd921d76c
+		summarizeBy: none
+		sourceColumn: Hidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'بعد الخصم'
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 17da4b56-93db-4308-9f73-d0f6f4096d57
+		summarizeBy: sum
+		sourceColumn: بعد الخصم
+
+		annotation SummarizationSetBy = Automatic
+
+	column العدد
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 48105bda-062a-4788-ba9a-cbc46540d241
+		summarizeBy: sum
+		sourceColumn: العدد
+
+		annotation SummarizationSetBy = Automatic
+
+	column العميل
+		dataType: string
+		lineageTag: daf7044b-1900-44a8-9382-090c379e2f97
+		summarizeBy: none
+		sourceColumn: العميل
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ك.عميل'
+		dataType: string
+		lineageTag: 1445c293-79b1-4de7-8b1f-c02d8bbc9b5a
+		summarizeBy: none
+		sourceColumn: ك.عميل
+
+		annotation SummarizationSetBy = Automatic
+
+	column م
+		dataType: string
+		lineageTag: 12132b1e-26d1-42b3-82ea-4b3529f87165
+		summarizeBy: none
+		sourceColumn: م
+
+		annotation SummarizationSetBy = Automatic
+
+	column SheetName
+		dataType: string
+		lineageTag: 3863b79a-f4df-4398-943c-367fae2f8e4a
+		summarizeBy: none
+		sourceColumn: SheetName
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: string
+		lineageTag: c49ee17e-d863-4b02-a995-d732f348ee7d
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	measure 'Total Sales' = 
+			CALCULATE(
+			    SUM('total sales ma7ta xlsx'[بعد الخصم]),
+			    NOT('total sales ma7ta xlsx'[ك.عميل] IN {"APPORD", "appoffer", "offer"})
+			)
+		formatString: #,##0.00
+
+	measure 'Total Rx Count' = 
+			CALCULATE(
+			    SUM('total sales ma7ta xlsx'[العدد]),
+			    NOT('total sales ma7ta xlsx'[ك.عميل] IN {"APPORD", "appoffer", "offer"})
+			)
+		formatString: #,##0
+
+	measure 'Avg Rx Value' = DIVIDE([Total Sales], [Total Rx Count])
+		formatString: #,##0.00
+
+	measure 'Top 5 Clinic Sales' = 
+			CALCULATE(
+			    [Total Sales],
+			    TOPN(
+			        5,
+			        ALLSELECTED('total sales ma7ta xlsx'[العميل]),
+			        [Total Sales],
+			        DESC
+			    )
+			)
+		formatString: #,##0.00
+
+	measure 'Top 5 Clinic Share' = 
+			VAR Top5Sales = [Top 5 Clinic Sales]
+			VAR OverallSales = 
+			    CALCULATE(
+			        [Total Sales],
+			        ALLSELECTED('total sales ma7ta xlsx'[العميل])
+			    )
+			RETURN
+			    DIVIDE(Top5Sales, OverallSales)
+		formatString: 0.00%
+
+	partition 'total sales ma7ta xlsx' = m
+		mode: import
+		source = ```
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\W.eltaher\Desktop\total sales ma7ta.xlsx"), null, true), 
+				    SheetsOnly =
+				        Table.SelectRows(
+				            Source,
+				            each [Kind] = "Sheet"
+				        ),
+				    #"Invoked Custom Function" = Table.AddColumn(SheetsOnly, "fnTransformSalesSheet", each fnTransformSalesSheet([Data], [Name])),
+				    #"Expanded fnTransformSalesSheet" = Table.ExpandTableColumn(#"Invoked Custom Function", "fnTransformSalesSheet", {"بعد الخصم", "العدد", "العميل", "ك.عميل", "م", "SheetName"}, {"بعد الخصم", "العدد", "العميل", "ك.عميل", "م", "SheetName"}),
+				    #"Capitalized Each Word" = Table.TransformColumns(#"Expanded fnTransformSalesSheet",{{"SheetName", Text.Proper, type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Capitalized Each Word", "date", each if [SheetName] = "Jan" then #date(2026,1,30)
+				else if [SheetName] = "Feb" then #date(2026,2,28)
+				else if [SheetName] = "Mar" then #date(2026,3,30)
+				else if [SheetName] = "April" then #date(2026,4,30)
+				else if [SheetName] = "May" then #date(2026,5,30)
+				else if [SheetName] = "Jun" then #date(2026,6,30)
+				else if [SheetName] = "Jul" then #date(2026,7,30)
+				else if [SheetName] = "Aug" then #date(2026,8,30)
+				else if [SheetName] = "Sep" then #date(2026,9,30)
+				else if [SheetName] = "Oct" then #date(2026,10,30)
+				else if [SheetName] = "Nov" then #date(2026,11,30)
+				else if [SheetName] = "Dec" then #date(2026,12,30)
+				else null)
+				in
+				    #"Added Custom"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

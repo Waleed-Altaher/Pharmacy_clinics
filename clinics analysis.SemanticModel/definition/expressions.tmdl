@@ -1,0 +1,43 @@
+expression fnTransformSalesSheet =
+		(tbl as table, SheetName as text) =>
+		let
+		
+		    // Promote first row to headers
+		    Promoted =
+		        Table.PromoteHeaders(
+		            tbl,
+		            [PromoteAllScalars=true]
+		        ),
+		
+		    // Standardize common column variations
+		    Renamed =
+		        Table.RenameColumns(
+		            Promoted,
+		            {
+		                {"اسم العميل","العميل"},
+		                {"Customer Name","العميل"},
+		                {"Qty","العدد"},
+		                {"Count","العدد"},
+		                {"Net Sales","بعد الخصم"},
+		                {"Sales","بعد الخصم"}
+		            },
+		            MissingField.Ignore
+		        ),
+		
+		    // Add source sheet
+		    AddSheet =
+		        Table.AddColumn(
+		            Renamed,
+		            "SheetName",
+		            each SheetName,
+		            type text
+		        )
+		
+		in
+		    AddSheet
+	lineageTag: 61fe4a86-5820-42c6-a1f6-0833b214c47d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
