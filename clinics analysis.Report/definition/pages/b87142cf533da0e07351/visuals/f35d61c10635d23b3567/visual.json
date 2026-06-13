@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "f35d61c10635d23b3567",
   "position": {
-    "x": 253.35253305406465,
-    "y": 118.23118209189684,
+    "x": 347.14285714285717,
+    "y": 107.14285714285715,
     "z": 0,
-    "height": 124.26338525985076,
-    "width": 1012.2036915826678,
+    "height": 118.57142857142858,
+    "width": 932.85714285714289,
     "tabOrder": 0
   },
   "visual": {
@@ -15,34 +15,6 @@
       "queryState": {
         "Data": {
           "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Measures of Intro"
-                    }
-                  },
-                  "Property": "Avg Rx Value"
-                }
-              },
-              "queryRef": "Measures of Intro.Avg Rx Value",
-              "nativeQueryRef": "Avg Rx Value"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Measures of Intro"
-                    }
-                  },
-                  "Property": "Top 5 Clinic Share"
-                }
-              },
-              "queryRef": "Measures of Intro.Top 5 Clinic Share",
-              "nativeQueryRef": "Top 5 Clinic Share"
-            },
             {
               "field": {
                 "Measure": {
@@ -70,6 +42,34 @@
               },
               "queryRef": "Measures of Intro.Total Sales",
               "nativeQueryRef": "Total Sales"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures of Intro"
+                    }
+                  },
+                  "Property": "Total Clinics Count"
+                }
+              },
+              "queryRef": "Measures of Intro.Total Clinics Count",
+              "nativeQueryRef": "Total Clinics Count"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures of Intro"
+                    }
+                  },
+                  "Property": "Sales MoM %"
+                }
+              },
+              "queryRef": "Measures of Intro.Sales MoM %",
+              "nativeQueryRef": "Sales MoM %"
             }
           ]
         }
@@ -84,7 +84,7 @@
                     "Entity": "Measures of Intro"
                   }
                 },
-                "Property": "Avg Rx Value"
+                "Property": "Total Rx Count"
               }
             },
             "direction": "Descending"
@@ -92,6 +92,129 @@
         ],
         "isDefaultSort": true
       }
+    },
+    "objects": {
+      "fillCustom": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "properties": {
+            "backgroundShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "autoGrid": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Measures of Intro.Sales MoM %"
+          }
+        }
+      ],
+      "outline": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "divider": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "drillFilterOtherVisuals": true
   }

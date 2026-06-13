@@ -1,0 +1,201 @@
+table 'Formating Dax'
+	lineageTag: f83746bd-d8dc-4165-89aa-3d74407267ff
+
+	measure 'formating 0' = 0
+		formatString: 0
+		lineageTag: 368e2d76-8ac8-4b1f-9b3f-4426228b1fa3
+
+	measure 'Label Bar Chart1' = ```
+			VAR _itemName =
+			    SELECTEDVALUE ( 'total sales ma7ta xlsx'[العميل] )
+			
+			VAR _itemValue =
+			    [Total Rx Count]
+			
+			RETURN
+			
+			    _itemName & " | " & _itemValue   
+			```
+		lineageTag: 01a211f0-b81b-4866-ae7d-e60dfb8a9386
+
+	measure 'Sales MoM % Matrix' =
+			VAR CurrentMonth = MAX('total sales ma7ta xlsx'[Date])
+			VAR CurrentClinic = MAX('total sales ma7ta xlsx'[العميل])
+			// sales for the current month and clinic
+			VAR CurrentSales = CALCULATE(
+			    [Total Sales],
+			    FILTER(
+			        ALL('total sales ma7ta xlsx'),
+			        'total sales ma7ta xlsx'[Date] = CurrentMonth &&
+			        'total sales ma7ta xlsx'[العميل] = CurrentClinic
+			    )
+			)
+			// determine the previous month (same day granularity not needed – we compare by month)
+			VAR PrevMonthDate = EDATE(CurrentMonth, -1)
+			VAR PrevMonthSales = CALCULATE(
+			    [Total Sales],
+			    FILTER(
+			        ALL('total sales ma7ta xlsx'),
+			        YEAR('total sales ma7ta xlsx'[Date]) = YEAR(PrevMonthDate) &&
+			        MONTH('total sales ma7ta xlsx'[Date]) = MONTH(PrevMonthDate) &&
+			        'total sales ma7ta xlsx'[العميل] = CurrentClinic
+			    )
+			)
+			RETURN
+			    IF(
+			        ISBLANK(PrevMonthSales) || PrevMonthSales = 0,
+			        BLANK(),
+			        DIVIDE(CurrentSales - PrevMonthSales, PrevMonthSales)
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a1b2c3d4-1111-2222-3333-444455556666
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MoM Color Code' = ```
+			VAR MoM = [Sales MoM % Matrix]
+				RETURN
+					SWITCH(
+						TRUE(),
+						ISBLANK(MoM), 0,
+						MoM > 0, 1,
+						MoM < 0, -1,
+						0
+					)
+			
+			```
+		formatString: 0
+		lineageTag: 89453b16-5da9-4bbe-a545-7166d1d7858c
+
+	measure 'Client Status' =
+			VAR _LastMonth =
+			    CALCULATE(
+			        MAX('total sales ma7ta xlsx'[date]),
+			        ALL('total sales ma7ta xlsx')
+			    )
+			VAR _PrevMonth = EDATE(_LastMonth, -1)
+			VAR _TwoMonthsAgo = EDATE(_LastMonth, -2)
+			
+			// Current client in context
+			VAR _Client = SELECTEDVALUE('total sales ma7ta xlsx'[ك.عميل])
+			
+			// Sales for the client in the last month
+			VAR _SalesLastMonth =
+			    CALCULATE(
+			        [Total Sales],
+			        FILTER(
+			            ALL('total sales ma7ta xlsx'),
+			            'total sales ma7ta xlsx'[ك.عميل] = _Client &&
+			            YEAR('total sales ma7ta xlsx'[date]) = YEAR(_LastMonth) &&
+			            MONTH('total sales ma7ta xlsx'[date]) = MONTH(_LastMonth)
+			        )
+			    )
+			
+			// Sales for the client in the previous month
+			VAR _SalesPrevMonth =
+			    CALCULATE(
+			        [Total Sales],
+			        FILTER(
+			            ALL('total sales ma7ta xlsx'),
+			            'total sales ma7ta xlsx'[ك.عميل] = _Client &&
+			            YEAR('total sales ma7ta xlsx'[date]) = YEAR(_PrevMonth) &&
+			            MONTH('total sales ma7ta xlsx'[date]) = MONTH(_PrevMonth)
+			        )
+			    )
+			
+			// Sales for the client two months ago
+			VAR _SalesTwoMonthsAgo =
+			    CALCULATE(
+			        [Total Sales],
+			        FILTER(
+			            ALL('total sales ma7ta xlsx'),
+			            'total sales ma7ta xlsx'[ك.عميل] = _Client &&
+			            YEAR('total sales ma7ta xlsx'[date]) = YEAR(_TwoMonthsAgo) &&
+			            MONTH('total sales ma7ta xlsx'[date]) = MONTH(_TwoMonthsAgo)
+			        )
+			    )
+			
+			// Check if client has ANY sales before the last month
+			VAR _HasPriorHistory =
+			    CALCULATE(
+			        COUNTROWS('total sales ma7ta xlsx'),
+			        FILTER(
+			            ALL('total sales ma7ta xlsx'),
+			            'total sales ma7ta xlsx'[ك.عميل] = _Client &&
+			            'total sales ma7ta xlsx'[date] < _LastMonth
+			        )
+			    ) > 0
+			
+			// MoM change (absolute, not percentage)
+			VAR _MoMChange = _SalesLastMonth - _SalesPrevMonth
+			
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        // Churned: zero/blank in BOTH last two months
+			        (ISBLANK(_SalesLastMonth) || _SalesLastMonth = 0) &&
+			        (ISBLANK(_SalesPrevMonth) || _SalesPrevMonth = 0),
+			            "Churned",
+			        // New: has sales in last month but NO prior history at all
+			        (_SalesLastMonth > 0) && NOT(_HasPriorHistory),
+			            "New",
+			        // At Risk: negative MoM change in last month
+			        NOT(ISBLANK(_SalesPrevMonth)) && _SalesPrevMonth > 0 && _MoMChange < 0,
+			            "At Risk",
+			        // Loyal: positive or stable MoM change in last month
+			        _SalesLastMonth > 0,
+			            "Loyal",
+			        // Fallback
+			        "Churned"
+			    )
+		lineageTag: a1b2c3d4-5555-6666-7777-888899990001
+
+	measure 'Client Status Color' =
+			SWITCH(
+			    [Client Status],
+			    "Loyal", "#2E7D32",
+			    "At Risk", "#F57F17",
+			    "Churned", "#C62828",
+			    "New", "#1565C0",
+			    "#9E9E9E"
+			)
+		lineageTag: a1b2c3d4-5555-6666-7777-888899990002
+
+	measure 'Client Status Sort' =
+			SWITCH(
+			    [Client Status],
+			    "Churned", 1,
+			    "At Risk", 2,
+			    "New", 3,
+			    "Loyal", 4,
+			    0
+			)
+		formatString: 0
+		lineageTag: a1b2c3d4-5555-6666-7777-888899990003
+
+	measure 'Client Status Filter' =
+			VAR _SelectedStatus = SELECTEDVALUE('Client Status Options'[Status])
+			VAR _ClientStatus = [Client Status]
+			RETURN
+			    IF(
+			        ISBLANK(_SelectedStatus) || _SelectedStatus = _ClientStatus,
+			        1,
+			        0
+			    )
+		formatString: 0
+		lineageTag: a1b2c3d4-5555-6666-7777-888899990004
+
+	partition 'Formating Dax' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

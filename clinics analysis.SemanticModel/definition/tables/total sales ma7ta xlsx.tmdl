@@ -131,9 +131,10 @@ table 'total sales ma7ta xlsx'
 				else if [SheetName] = "Nov" then #date(2026,11,30)
 				else if [SheetName] = "Dec" then #date(2026,12,30)
 				else null),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"بعد الخصم", type number}, {"العدد", type number}, {"م", Currency.Type}, {"date", type date}})
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"بعد الخصم", type number}, {"العدد", type number}, {"م", Currency.Type}, {"date", type date}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([ك.عميل] <> "appoffer" and [ك.عميل] <> "APPORD" and [ك.عميل] <> "offer"))
 				in
-				    #"Changed Type"
+				    #"Filtered Rows"
 				```
 
 	annotation PBI_NavigationStepName = Navigation

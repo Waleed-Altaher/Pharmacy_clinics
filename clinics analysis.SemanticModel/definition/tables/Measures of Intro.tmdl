@@ -26,13 +26,99 @@ table 'Measures of Intro'
 		formatString: 0.00%
 		lineageTag: f4c23a61-1a43-4241-beb2-cd295383d89e
 
-	measure 'Total Sales' = SUM('total sales ma7ta xlsx'[بعد الخصم])
+	measure 'Total Sales' = ```
+			
+			    SUM('total sales ma7ta xlsx'[بعد الخصم])
+			
+			
+			```
 		formatString: #,##0.00
 		lineageTag: e574e776-d0f9-4f01-aef4-fb98c5fd3a79
 
-	measure 'Total Rx Count' = SUM('total sales ma7ta xlsx'[العدد])
+	measure 'Total Rx Count' =
+			CALCULATE(
+			    SUM('total sales ma7ta xlsx'[العدد]),
+			    NOT(CONTAINSSTRING('total sales ma7ta xlsx'[ك.عميل], "APPORD")),
+			    NOT(CONTAINSSTRING('total sales ma7ta xlsx'[ك.عميل], "appoffer")),
+			    NOT(CONTAINSSTRING('total sales ma7ta xlsx'[ك.عميل], "offer"))
+			)
 		formatString: #,##0
 		lineageTag: ac60be39-7061-4442-ada4-ee6148c246f4
+
+	measure 'Total Clinics Count' = ```
+			
+			    DISTINCTCOUNT('total sales ma7ta xlsx'[ك.عميل])
+			```
+		formatString: #,##0
+		lineageTag: 8fe946a8-56f8-4cc0-af43-b177cd3143c8
+
+	measure 'Sales MoM %' =
+			
+			VAR CurrentMonth =
+			    MAX('total sales ma7ta xlsx'[Date])
+			
+			VAR CurrentSales =
+			    CALCULATE(
+			        [Total Sales],
+			        KEEPFILTERS('total sales ma7ta xlsx'[Date] = CurrentMonth)
+			    )
+			
+			VAR PrevMonthSales =
+			    CALCULATE(
+			        [Total Sales],
+			        KEEPFILTERS(
+			            'total sales ma7ta xlsx'[Date] = EDATE(CurrentMonth, -1)
+			        )
+			    )
+			
+			RETURN
+			DIVIDE(CurrentSales - PrevMonthSales, PrevMonthSales)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 79f64aad-1a35-477d-8b4a-7f360f1492ab
+
+	measure 'MoM Change %' =
+			
+			VAR CurrentSales = SUM('total sales ma7ta xlsx'[بعد الخصم])
+			VAR PrevMonth = CALCULATE(
+			    SUM('total sales ma7ta xlsx'[بعد الخصم]),
+			    DATEADD( 'total sales ma7ta xlsx'[date], -1, MONTH)
+			)
+			RETURN
+			IF(
+			    ISBLANK(PrevMonth), BLANK(),
+			    DIVIDE(CurrentSales - PrevMonth, PrevMonth)
+			)
+		lineageTag: f8a08983-471b-47e6-b99a-418a27982f38
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'At Risk Clinics Count' =
+			COUNTROWS(
+			    FILTER(
+			        VALUES('total sales ma7ta xlsx'[ك.عميل]),
+			        [Client Status] = "At Risk"
+			    )
+			)
+		formatString: #,##0
+		lineageTag: c1d2e3f4-1111-2222-3333-444455556601
+
+	measure 'Churned Clinics Count' =
+			COUNTROWS(
+			    FILTER(
+			        VALUES('total sales ma7ta xlsx'[ك.عميل]),
+			        [Client Status] = "Churned"
+			    )
+			)
+		formatString: #,##0
+		lineageTag: c1d2e3f4-1111-2222-3333-444455556602
+
+	measure 'Churn Rate %' =
+			DIVIDE(
+			    [Churned Clinics Count],
+			    [Total Clinics Count]
+			)
+		formatString: 0.00%
+		lineageTag: c1d2e3f4-1111-2222-3333-444455556603
 
 	partition 'Measures of Intro' = m
 		mode: import

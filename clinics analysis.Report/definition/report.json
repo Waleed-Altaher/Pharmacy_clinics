@@ -39,6 +39,9 @@
       }
     ]
   },
+  "publicCustomVisuals": [
+    "TableHeatMap1443716069308"
+  ],
   "resourcePackages": [
     {
       "name": "SharedResources",
@@ -56,8 +59,18 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "Group_810566703630749341.png",
-          "path": "Group_810566703630749341.png",
+          "name": "Group_27597228156786694.png",
+          "path": "Group_27597228156786694.png",
+          "type": "Image"
+        },
+        {
+          "name": "Group_8_(4)4617965622917092.png",
+          "path": "Group_8_(4)4617965622917092.png",
+          "type": "Image"
+        },
+        {
+          "name": "Group_8_(5)3767993375671872.png",
+          "path": "Group_8_(5)3767993375671872.png",
           "type": "Image"
         }
       ]
