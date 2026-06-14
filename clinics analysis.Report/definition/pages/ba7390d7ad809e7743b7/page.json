@@ -14,7 +14,7 @@
               "name": {
                 "expr": {
                   "Literal": {
-                    "Value": "'Group 8 (4).png'"
+                    "Value": "'Group 8 (7).png'"
                   }
                 }
               },
@@ -23,7 +23,7 @@
                   "ResourcePackageItem": {
                     "PackageName": "RegisteredResources",
                     "PackageType": 1,
-                    "ItemName": "Group_8_(4)4617965622917092.png"
+                    "ItemName": "Group_8_(7)008568954349817526.png"
                   }
                 }
               },
@@ -46,5 +46,6 @@
         }
       }
     ]
-  }
+  },
+  "visibility": "HiddenInViewMode"
 }
